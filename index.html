@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>夜市今晚吃什麼</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#18234a;--ink:#fff6dc;--sign:#ffd23f;--red:#e63b2e;--dark:#1c1a22;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC",system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:32px 20px 48px}
+h1{font-size:clamp(2.4rem,10vw,4.5rem);font-weight:900;line-height:1.15;margin:0 0 8px}
+h2{margin:48px 0 8px;font-weight:900}
+button{font:inherit;font-weight:900;cursor:pointer;border-radius:6px;border:2px solid var(--ink);background:none;color:var(--ink);padding:6px 18px}
+button:focus-visible{outline:3px solid var(--sign);outline-offset:3px}
+.box{background:var(--sign);color:var(--dark);border:6px solid var(--red);border-radius:14px;padding:24px;margin-top:24px;text-align:center}
+#pick{font-size:clamp(1.8rem,8vw,3rem);font-weight:900;min-height:1.7em}
+#roll{background:var(--red);border-color:var(--red);color:#fff;font-size:1.15rem}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:2px dashed #ffffff40}
+li span{font-size:2rem}
+li b{display:block;font-size:1.2rem;color:var(--sign)}
+</style>
+</head>
+<body>
+<main>
+<h1>夜市<br>今晚吃什麼？</h1>
+<p>站在攤位前選不出來嗎？讓招牌幫你決定。</p>
+<section class="box">
+<div id="pick" aria-live="polite">🏮 還沒抽</div>
+<button id="roll">幫我抽一樣</button>
+</section>
+<h2>今日推薦</h2>
+<p id="today" aria-live="polite">讀取中…</p>
+<h2>小吃清單</h2>
+<div class="filters" id="filters"></div>
+<ul id="list"></ul>
+<h2>逛夜市小提醒</h2>
+<p>帶一些零錢、自備環保袋；先走一圈再下手，和朋友分著吃可以多嚐幾樣。</p>
+</main>
+<script>
+const foods=[
+["🍗","雞排","鹹食","現炸酥脆，可以選辣度。"],
+["🦪","蚵仔煎","鹹食","鮮蚵、雞蛋與地瓜粉漿，淋上甜辣醬。"],
+["🍲","臭豆腐","鹹食","外酥內嫩，配泡菜最對味。"],
+["🌭","大腸包小腸","鹹食","糯米腸夾著台式香腸。"],
+["🥟","胡椒餅","鹹食","爐烤酥皮，內餡多汁，小心燙口。"],
+["🍠","地瓜球","甜食","外脆內 Q，邊走邊吃剛剛好。"],
+["🍧","芒果冰","甜食","夏天的消暑首選。"],
+["🧋","珍珠奶茶","飲料","記得告訴店員甜度和冰塊。"],
+["🥤","木瓜牛奶","飲料","濃郁香甜的經典果汁。"]];
+const $=id=>document.getElementById(id);
+let cat="全部",last;
+const shown=()=>foods.filter(f=>cat==="全部"||f[2]===cat);
+function render(){
+  $("list").innerHTML=shown().map(f=>`<li><span aria-hidden="true">${f[0]}</span><div><b>${f[1]}</b>${f[3]}</div></li>`).join("");
+  [...$("filters").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===cat));
+}
+["全部","鹹食","甜食","飲料"].forEach(c=>{
+  const b=document.createElement("button");
+  b.textContent=c;
+  b.onclick=()=>{cat=c;render()};
+  $("filters").append(b);
+});
+$("roll").onclick=()=>{
+  const pool=shown().filter(f=>f!==last);
+  last=pool[Math.floor(Math.random()*pool.length)];
+  $("pick").textContent=last[0]+" "+last[1];
+};
+render();
+fetch("today.json",{cache:"no-store"})
+  .then(r=>{if(!r.ok)throw 0;return r.json()})
+  .then(d=>{const f=foods[d.day%foods.length];$("today").textContent=`${f[0]} ${f[1]}（自動更新時間：${d.updated}）`})
+  .catch(()=>{$("today").textContent="還沒有今日資料，請先執行一次自動更新。"});
+</script>
+</body>
+</html>
